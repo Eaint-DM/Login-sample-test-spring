@@ -1,0 +1,49 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Login Test</title>
+    <style>
+      body { font-family: system-ui, sans-serif; padding: 20px; }
+      label, input { display: block; margin: 6px 0; }
+      pre { background:#f6f8fa; padding:10px; }
+    </style>
+  </head>
+  <body>
+    <h1>Login Test</h1>
+    <form id="loginForm">
+      <label>Username<input name="username" value="alice" /></label>
+      <label>Password<input name="password" value="secret" type="password" /></label>
+      <button type="submit">Login</button>
+    </form>
+
+    <h2>Result</h2>
+    <div id="status"></div>
+    <pre id="output"></pre>
+
+    <script>
+      document.getElementById('loginForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const form = e.target;
+        const body = {
+          username: form.username.value,
+          password: form.password.value
+        };
+        document.getElementById('status').textContent = 'Sending...';
+        try {
+          const res = await fetch('/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(body)
+          });
+          const data = await res.json().catch(() => ({}));
+          document.getElementById('status').textContent = res.status + ' ' + res.statusText;
+          document.getElementById('output').textContent = JSON.stringify(data, null, 2);
+        } catch (err) {
+          document.getElementById('status').textContent = 'Error';
+          document.getElementById('output').textContent = String(err);
+        }
+      });
+    </script>
+  </body>
+</html>
